@@ -138,6 +138,11 @@ pub fn run(cli: &Cli) -> Result<i32> {
     let mut failure: Option<TestReport> = None;
     let mut harness_error: Option<String> = None;
 
+    // Per-test lines when explicitly asked for, or when stdout is redirected
+    // (a file or CI log cannot show an in-place counter).
+    let per_test_lines = cli.verbose || !report::stdout_is_terminal();
+    let mut progress = report::Progress::new(start, !per_test_lines);
+
     thread::scope(|s| {
         for worker_id in 0..cli.jobs {
             let tx = tx.clone();
@@ -190,7 +195,11 @@ pub fn run(cli: &Cli) -> Result<i32> {
                     } else if failure.is_none() {
                         failure = Some(rep.clone());
                     }
-                    report::print_test_line(&rep);
+                    if per_test_lines {
+                        report::print_test_line(&rep);
+                    } else {
+                        progress.record(&rep);
+                    }
                 }
                 Ok(Err(e)) => {
                     if harness_error.is_none() {
@@ -205,6 +214,9 @@ pub fn run(cli: &Cli) -> Result<i32> {
     });
 
     let interrupted = stop.load(Ordering::SeqCst) && failure.is_none() && harness_error.is_none();
+
+    // Remove the in-place counter before printing anything else.
+    progress.clear();
 
     if let Some(e) = harness_error {
         eprintln!("{} {e}", "harness error:".red().bold());
@@ -278,7 +290,7 @@ fn build_program(
     };
     let result = lang::build(source, &opts)?;
     println!(
-        "  {} {:<10} {:<24} ({}, {})",
+        "  {} {:<10}{:<24} ({}, {})",
         "✓".green(),
         role,
         result.program.display,

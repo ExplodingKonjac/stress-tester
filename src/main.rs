@@ -141,7 +141,7 @@ struct Cli {
     #[arg(long)]
     cache_dir: Option<std::path::PathBuf>,
 
-    /// Print one line per test instead of a progress bar
+    /// Print one line per test instead of a live counter
     #[arg(long)]
     verbose: bool,
 }

@@ -10,28 +10,37 @@ failing test stops the run and its data is saved to disk.
 ```
 $ stress-tester -c wa.cpp -r ac.cpp -g gen.cpp -n 100 -j 4
 Building programs
-  ✓ candidate  wa.cpp                   (C++, compiled)
-  ✓ reference  ac.cpp                   (C++, cached)
-  ✓ generator  gen.cpp                  (C++, cached)
+  ✓ candidate wa.cpp                   (C++, compiled)
+  ✓ reference ac.cpp                   (C++, cached)
+  ✓ generator gen.cpp                  (C++, cached)
 Test Information
-  candidate: wa.cpp (C++)
-  reference: ac.cpp (C++)
-  generator: gen.cpp (C++)
-  checker:   wcmp (builtin)
-  limits:    TL 1s / ML 512.0 MB
-  metadata:  4 jobs, 100 tests, initial seed = 1
+  candidate   wa.cpp                  (C++)
+  reference   ac.cpp                  (C++)
+  generator   gen.cpp                 (C++)
+  checker     wcmp (builtin)
+  limits      TL 1s / ML 512.0 MB
+  metadata    4 jobs, 100 tests, seed 1
 
-AC on test #1            3 ms      2.1 MB
-AC on test #2            3 ms      2.1 MB
-WA on test #3            3 ms      2.1 MB
+  2 passed  0.4s  5.1 tests/s
 
 WA on test #3
-         cpu: 3 ms (limit 1s)   wall: 4 ms   memory: 2.1 MB (limit 512.0 MB)
-         token 1 differs: expected "20", found "18"
-         diff (- = expected, + = found):
-         - 20
-         + 18
-         saved: stress-output
+  cpu      3 ms  (limit 1s)
+  wall     4 ms
+  memory   2.1 MB  (limit 512.0 MB)
+  reason   token 1 differs: expected "20", found "18"
+  diff (- expected, + found):
+    - 20
+    + 18
+  saved    stress-output
+```
+
+While the run is in progress, a live counter is redrawn in place on the terminal. Pass
+`--verbose` to get one line per test instead:
+
+```
+  #1      AC          3 ms     2.1 MB
+  #2      AC          3 ms     2.1 MB
+  #3      WA          3 ms     2.1 MB
 ```
 
 ## Install
