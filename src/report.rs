@@ -224,11 +224,7 @@ pub fn print_failure(report: &TestReport, limits: &Limits, artifact_dir: Option<
     if report.verdict == Verdict::Wa
         && let Some(diff) = render_diff(&report.reference_output, &report.candidate_output)
     {
-        println!(
-            "  diff ({} expected, {} found):",
-            "-".green(),
-            "+".red()
-        );
+        println!("  diff ({} expected, {} found):", "-".green(), "+".red());
         for line in diff {
             println!("{line}");
         }
